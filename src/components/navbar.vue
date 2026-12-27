@@ -141,32 +141,9 @@ export default {
             class="logo"
             to="/"
             v-scroll-to="'#home'"
-            v-if="navLight !== true"
           >
-            <img
-              src="images/logo-dark.png"
-              height="48"
-              alt=""
-            />
-          </router-link>
-          <router-link
-            class="logo"
-            to="/"
-            v-scroll-to="'#home'"
-            v-else
-          >
-            <img
-              src="images/logo-dark.png"
-              class="l-dark"
-              height="48"
-              alt=""
-            />
-            <img
-              src="images/logo-light.png"
-              class="l-light"
-              height="48"
-              alt=""
-            />
+            <img src="images/logo-icon.png" height="38" alt="Dreacot Wallet" />
+            <span class="d-none d-sm-inline" style="font-size: 18px; letter-spacing: normal">Dreacot Wallet</span>
           </router-link>
         </div>
         <div

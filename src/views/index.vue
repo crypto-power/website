@@ -15,6 +15,20 @@ import Navbar from "@/components/navbar";
 import Switcher from "@/components/switcher";
 import Footer from "@/components/footer";
 
+const assets = [
+  { id: "decred", name: "Decred", symbol: "DCR" },
+  { id: "bitcoin", name: "Bitcoin", symbol: "BTC" },
+  { id: "litecoin", name: "Litecoin", symbol: "LTC" },
+  { id: "ethereum", name: "Ethereum", symbol: "ETH" },
+  { id: "solana", name: "Solana", symbol: "SOL" },
+  { id: "tron", name: "TRON", symbol: "TRX" },
+  { id: "binancecoin", name: "BNB", symbol: "BNB" },
+  { id: "polygon-ecosystem-token", name: "Polygon", symbol: "POL" },
+  { id: "avalanche-2", name: "Avalanche", symbol: "AVAX" },
+  { id: "usd-coin", name: "USD Coin", symbol: "USDC" },
+  { id: "tether", name: "Tether", symbol: "USDT" },
+];
+
 export default {
   data() {
     return {
@@ -29,7 +43,7 @@ export default {
       freebsd32Url: null,
       androidApkUrl: null,
       version: null,
-      marketData: [],
+      marketData: assets,
       totalDownloads: 0,
       releasedAt: null,
     };
@@ -103,7 +117,7 @@ export default {
       });
 
     fetch(
-      "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=decred,bitcoin,litecoin"
+      `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${assets.map(asset => asset.id).join(",")}`
     )
       .then((response) => {
         if (!response.ok) {
@@ -112,7 +126,15 @@ export default {
         return response.json();
       })
       .then((data) => {
-        this.marketData = data;
+        this.marketData = assets.map(asset => {
+          const quote = data.find(item => item.id === asset.id) || {};
+          return {
+            ...asset,
+            image: quote.image,
+            price: quote.current_price,
+            change: quote.price_change_percentage_24h,
+          };
+        });
       })
       .catch((error) => {
         console.error("Failed to fetch market rates:", error);
@@ -148,11 +170,12 @@ export default {
           <div class="col-lg-6 col-md-7">
             <div class="title-heading">
               <h1 class="heading mb-3">
-                Stay in control of your assets with
-                <span class="text-primary">Cryptopower</span> wallet
+                <span class="text-primary">Dreacot Wallet</span>
+                <small class="d-block text-muted">(Cryptopower)</small>
               </h1>
               <p class="para-desc text-muted">
-                multi-coin wallet for DCR, BTC, and LTC with integrated DCRDEX support, available on desktop and mobile.
+                Send and receive Bitcoin, Ethereum, Decred and more on desktop and mobile. You control your private keys.
+                <a href="#assets" v-scroll-to="'#assets'">View all {{ marketData.length }} supported assets</a>
               </p>
               <div class="mt-4">
                 <a
@@ -207,15 +230,16 @@ export default {
 
     <!-- TABLE START -->
     <section
-      v-if="marketData.length"
+      id="assets"
       class="section border-top"
     >
       <!-- Table Start -->
       <div class="container">
         <div class="row justify-content-center">
           <div class="col-12 col-lg-10">
-            <div class="table-responsive features-absolute bg-white shadow-md rounded-md">
+            <div class="table-responsive bg-white shadow-md rounded-md">
               <table class="table mb-0 table-center">
+                <caption class="h5 px-3 text-dark" style="caption-side: top">Supported coins and stablecoins</caption>
                 <thead>
                   <tr>
                     <th scope="col">#</th>
@@ -230,7 +254,7 @@ export default {
                     <th
                       scope="col"
                       style="width: 100px;"
-                    >Change</th>
+                    >24h change</th>
                     <!-- <th
                       scope="col"
                       style="width: 100px;"
@@ -246,19 +270,21 @@ export default {
                     <th>
                       <div class="d-flex align-items-center">
                         <img
-                          :src="`images/crypto/logo_${coin.symbol}.png`"
-                          class="float-left mr-3"
-                          height="50"
+                          v-if="coin.image"
+                          :src="coin.image"
+                          class="mr-3"
+                          width="32"
+                          height="32"
                           alt=""
                         >
-                        <p class="mb-0 font-weight-normal h5">
-                          {{ coin.name }} <span class="text-muted h6">{{ coin.symbol.toUpperCase() }}</span>
-                        </p>
+                        <span class="font-weight-normal">
+                          {{ coin.name }} <span v-if="coin.name !== coin.symbol" class="text-muted">{{ coin.symbol }}</span>
+                        </span>
                       </div>
                     </th>
-                    <td>${{ coin.current_price.toLocaleString() }}</td>
-                    <td :class="coin.price_change_percentage_24h >= 0 ? 'text-success' : 'text-danger'">
-                      {{ coin.price_change_percentage_24h.toFixed(2) }}%
+                    <td>{{ coin.price == null ? "—" : "$" + coin.price.toLocaleString("en-US", { maximumFractionDigits: 6 }) }}</td>
+                    <td :class="{ 'text-success': coin.change > 0, 'text-danger': coin.change < 0 }">
+                      {{ coin.change == null ? "—" : coin.change.toFixed(2) + "%" }}
                     </td>
                   </tr>
                 </tbody>
@@ -284,9 +310,9 @@ export default {
         <div class="row justify-content-center">
           <div class="col-12 text-center">
             <div class="section-title mb-4 pb-2">
-              <h4 class="title mb-4">A cross-platform SPV (DCR, BTC & LTC) privacy wallet built with go.</h4>
-              <p class="text-muted para-desc mb-0 mx-auto">Cryptopower is a self-custodial multi-coin wallet built by an open-source community of developers from around the world.
-                The app is built using Gio, a Golang library that facilitates the implementation of cross-platform immediate mode user interfaces.
+              <h4 class="title mb-4">One wallet for desktop and mobile</h4>
+              <p class="text-muted para-desc mb-0 mx-auto">Dreacot Wallet (Cryptopower) is an open-source, self-custodial wallet.
+                Manage coins across multiple networks, stake Decred and trade through DCRDEX.
               </p>
             </div>
           </div>
@@ -323,8 +349,7 @@ export default {
             <div class="section-title mb-4 pb-2">
               <h4 class="title mb-4">App Features</h4>
               <p class="text-muted para-desc mb-0 mx-auto">
-                <span class="text-primary font-weight-bold">Cryptopower</span> offers a robust suite of features built for security,
-                privacy, and user control.
+                Choose how you sync your wallet, manage your coins and protect your privacy.
               </p>
             </div>
           </div>
@@ -373,7 +398,7 @@ export default {
                   <div class="media-body">
                     <h4 class="title">Multi-Coin Support</h4>
                     <p class="text-muted para mb-0">
-                      Manage DCR, BTC & LTC wallets.
+                      Manage {{ marketData.length }} built-in assets, including USDC and USDT.
                     </p>
                   </div>
                 </div>
@@ -418,7 +443,7 @@ export default {
                   <div class="media-body">
                     <h4 class="title">Lightweight & Fast</h4>
                     <p class="text-muted para mb-0">
-                      Uses SPV wallets for quick sync without full blockchain downloads.
+                      Sync Decred, Bitcoin and Litecoin with SPV without downloading the full blockchain.
                     </p>
                   </div>
                 </div>
@@ -486,7 +511,7 @@ export default {
           <div class="row mt-md-5 pt-md-3 mt-4 pt-2 mt-sm-0 pt-sm-0 justify-content-center">
             <div class="col-12 text-center">
               <div class="section-title">
-                <h4 class="title mb-4">Download Cryptopower Wallet
+                <h4 class="title mb-4">Download Dreacot Wallet (Cryptopower)
                   <p
                     v-if="version"
                     class="text-muted para-desc mx-auto"
@@ -495,7 +520,7 @@ export default {
                     <span v-if="releasedAt"> released on {{ fmtDate(releasedAt) }}</span></p>
                 </h4>
                 <p class="text-muted para-desc mx-auto">
-                  Choose the right version for your operating system and install Cryptopower Wallet to securely manage, send, and exchange your crypto with ease anytime, anywhere.
+                  Choose the version for your operating system.
                 </p>
                 <div class="mt-4">
                   <b-dropdown
@@ -659,7 +684,7 @@ export default {
                         v-b-toggle.accordion-1
                         href="javascript: void(0);"
                       >
-                        <h6 class="title mb-0"> What is Cryptopower Wallet? </h6>
+                        <h6 class="title mb-0"> What is Dreacot Wallet (Cryptopower)? </h6>
                       </a>
                     </b-card-header>
                     <b-collapse
@@ -669,11 +694,7 @@ export default {
                       role="tabpanel"
                     >
                       <b-card-body class="px-2 py-4">
-                        <p class="text-muted mb-0 faq-ans">Cryptopower is a self-custodial Decred wallet application designed for both desktop and mobile platforms.
-                          It offers support for creating wallets not only for Decred but also for other cryptocurrencies such as Bitcoin and Litecoin.
-                          <br><br> The app is built using Gio, a Golang library that facilitates the implementation of cross-platform immediate mode user interfaces.
-                          By leveraging a tightly integrated Golang codebase, Cryptopower delivers a native app experience that is smaller, faster, and more efficient for the Decred ecosystem.
-
+                        <p class="text-muted mb-0 faq-ans">Dreacot Wallet is the new name for Cryptopower. It lets you send, receive and manage crypto on desktop and mobile. Your private keys stay on your device.
                         </p>
                       </b-card-body>
                     </b-collapse>
@@ -688,7 +709,7 @@ export default {
                         v-b-toggle.accordion-2
                         href="javascript: void(0);"
                       >
-                        <h6 class="title mb-0"> Does Crytopower support my favorite crypto?</h6>
+                        <h6 class="title mb-0"> Which coins and networks does Dreacot Wallet support?</h6>
                       </a>
                     </b-card-header>
                     <b-collapse
@@ -697,13 +718,9 @@ export default {
                       role="tabpanel"
                     >
                       <b-card-body class="px-2 py-4">
-                        <p class="text-muted mb-0 faq-ans">We’re proud to support some of the most popular cryptocurrencies available today:
-
-                          <br><br>- Decred (DCR)
-                          <br>- Bitcoin (BTC)
-                          <br>- Litecoin (LTC)<br><br>
-
-                          Is there a coin you’d like to see added? Let us know on our socials or join the conversation via the community, we’d love to hear from you!
+                        <p class="text-muted mb-0 faq-ans"><span v-for="(coin, index) in marketData" :key="coin.id">{{ index ? ", " : "" }}{{ coin.name }}{{ coin.name === coin.symbol ? "" : " (" + coin.symbol + ")" }}</span>.
+                          <br><br>ETH and USDC are available on Ethereum, Base, Arbitrum One, OP Mainnet, Unichain and World Chain. USDC is also available on Polygon and Avalanche C-Chain.
+                          <br><br>USDT is available on Ethereum, Avalanche C-Chain, Solana (SPL) and TRON (TRC-20). BNB uses BNB Smart Chain.
                         </p>
                       </b-card-body>
                     </b-collapse>
@@ -753,7 +770,7 @@ export default {
                         v-b-toggle.accordion-4
                         href="javascript: void(0);"
                       >
-                        <h6 class="title mb-0"> Is Cryptopower open-source? </h6>
+                        <h6 class="title mb-0"> Is Dreacot Wallet open source? </h6>
                       </a>
                     </b-card-header>
                     <b-collapse
@@ -762,7 +779,7 @@ export default {
                       role="tabpanel"
                     >
                       <b-card-body class="px-2 py-4">
-                        <p class="text-muted mb-0 faq-ans">The Cryptopower project is an open-source initiative, see us on <a
+                        <p class="text-muted mb-0 faq-ans">Yes. You can find the source code on <a
                             href="https://github.com/crypto-power/cryptopower"
                             target="_blank"
                             class=""
@@ -791,7 +808,7 @@ export default {
           <div class="col-12">
             <div class="section-title text-center mb-4 pb-2">
               <h4 class="mb-4">Find the help you need</h4>
-              <p class="para-desc mx-auto text-muted">Get help with Cryptopower Wallet by reaching out to the active Decred community</p>
+              <p class="para-desc mx-auto text-muted">Get help from the Dreacot Wallet community.</p>
             </div>
           </div>
           <!--end col-->

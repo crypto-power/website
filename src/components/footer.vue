@@ -28,10 +28,11 @@ export default {
         <div class="row">
           <div class="col-lg-4 col-12 mb-0 mb-md-4 pb-0 pb-md-2">
             <a href="" v-scroll-to="'#home'" class="logo-footer">
-              <img src="images/logo-light.png" height="48" alt="" />
+              <img src="images/logo-icon.png" height="38" alt="" />
+              <strong class="text-white">Dreacot Wallet (Cryptopower)</strong>
             </a>
             <p class="mt-4">
-              multi-coin wallet for DCR, BTC, and LTC with integrated DCRDEX support, available on desktop and mobile.
+              Manage your coins and stablecoins on desktop and mobile while keeping control of your private keys.
             </p>
             <ul class="list-unstyled social-icon social mb-0 mt-4">
               <li class="list-inline-item ml-1">
@@ -116,7 +117,7 @@ export default {
           <div class="col-sm-6">
             <div class="text-sm-left">
               <p class="mb-0">
-                © {{ new Date().getFullYear() }} Cryptopower Developers.
+                © {{ new Date().getFullYear() }} Dreacot Wallet (Cryptopower) Developers.
               </p>
             </div>
           </div>
