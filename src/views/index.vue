@@ -750,9 +750,9 @@ export default {
                             class="text-foot"
                           >
                             Support</router-link>), or via email <a
-                            href="mailto:support@cryptopower.dev"
+                            href="mailto:support@dreacotwallet.com"
                             class="text-primary mt-3 mb-0"
-                          >support@cryptopower.dev</a>.
+                          >support@dreacotwallet.com</a>.
 
                           <br><br> We are always happy to point you in the right direction!
                         </p>
@@ -885,13 +885,13 @@ export default {
                 <div class="content mt-3">
                   <a
                     to
-                    href="mailto:support@cryptopower.dev"
+                    href="mailto:support@dreacotwallet.com"
                     class="title h5 text-dark"
                   >Email</a>
                   <p class="text-muted mt-3 mb-0"><a
-                      href="mailto:support@cryptopower.dev"
+                      href="mailto:support@dreacotwallet.com"
                       class="text-primary mt-3 mb-0"
-                    >support@cryptopower.dev</a></p>
+                    >support@dreacotwallet.com</a></p>
                 </div>
               </div>
             </div>
