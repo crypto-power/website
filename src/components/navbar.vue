@@ -151,6 +151,11 @@ export default {
           v-if="isIcons !== true"
         >
           <a
+            href="https://app.dreacotwallet.com/"
+            class="btn btn-outline-primary mr-2"
+            title="Open Dreacot Wallet for watch-only access"
+          >Create wallet</a>
+          <a
             href=""
             target="_blank"
             class="btn"
@@ -304,6 +309,11 @@ export default {
           <!--end navigation menu-->
           <div class="buy-menu-btn d-none">
             <a
+              href="https://app.dreacotwallet.com/"
+              class="btn btn-outline-primary mr-2"
+              title="Open Dreacot Wallet for watch-only access"
+            >Create wallet</a>
+            <a
               href=""
               target="_blank"
               v-scroll-to="'#downloads'"
@@ -320,3 +330,19 @@ export default {
     <!-- Navbar End -->
   </div>
 </template>
+
+<style scoped>
+@media (min-width: 992px) and (max-width: 1199px) {
+  #topnav .navigation-menu > li {
+    margin: 0 4px;
+  }
+}
+
+@media (max-width: 767px), (min-width: 992px) and (max-width: 1199px) {
+  #topnav .buy-button .btn,
+  #topnav .buy-menu-btn .btn {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+</style>
