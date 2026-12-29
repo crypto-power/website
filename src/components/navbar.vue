@@ -6,7 +6,7 @@ export default {
   data() {
     return {
       isCondensed: false,
-      isDark: false,
+      isDark: document.getElementById("theme-opt").href.endsWith("/style-dark.css"),
     };
   },
   props: {
@@ -110,17 +110,16 @@ export default {
       }
       return false;
     },
-    setDark() {
-      document
-        .getElementById("theme-opt")
-        .setAttribute("href", "./css/style-dark.css");
-      this.isDark = !this.isDark;
-    },
-    setLight() {
-      document
-        .getElementById("theme-opt")
-        .setAttribute("href", "./css/style.css");
-      this.isDark = !this.isDark;
+    setDarkMode(enabled) {
+      this.isDark = enabled;
+      document.getElementById("theme-opt").href = enabled
+        ? "./css/style-dark.css"
+        : "./css/style.css";
+      try {
+        localStorage.setItem("dreacot.theme", enabled ? "dark" : "light");
+      } catch (_) {
+        // The toggle still works for this page when storage is blocked.
+      }
     },
   },
 };
@@ -152,9 +151,10 @@ export default {
         >
           <a
             href="https://app.dreacotwallet.com/"
-            class="btn btn-outline-primary mr-2"
+            class="btn mr-2"
+            :class="isDark ? 'btn-outline-light' : 'btn-outline-primary'"
             title="Open Dreacot Wallet for watch-only access"
-          >Create wallet</a>
+          ><i class="mdi mdi-wallet-plus mr-1" aria-hidden="true"></i>Create wallet</a>
           <a
             href=""
             target="_blank"
@@ -289,7 +289,8 @@ export default {
               <a
                 v-if="!isDark"
                 href="javascript:void(0);"
-                @click="setDark"
+                aria-label="Use dark mode"
+                @click="setDarkMode(true)"
               >
                 <i class="mdi mdi-moon-waning-crescent text-dark"></i>
               </a>
@@ -299,7 +300,8 @@ export default {
                 v-else
                 href="javascript:void(0);"
                 
-                @click="setLight"
+                aria-label="Use light mode"
+                @click="setDarkMode(false)"
               >
                 <i class="mdi mdi-white-balance-sunny" style="color: white"></i>
               </a>
@@ -310,9 +312,10 @@ export default {
           <div class="buy-menu-btn d-none">
             <a
               href="https://app.dreacotwallet.com/"
-              class="btn btn-outline-primary mr-2"
+              class="btn mr-2"
+              :class="isDark ? 'btn-outline-light' : 'btn-outline-primary'"
               title="Open Dreacot Wallet for watch-only access"
-            >Create wallet</a>
+            ><i class="mdi mdi-wallet-plus mr-1" aria-hidden="true"></i>Create wallet</a>
             <a
               href=""
               target="_blank"
@@ -334,7 +337,10 @@ export default {
 <style scoped>
 @media (min-width: 992px) and (max-width: 1199px) {
   #topnav .navigation-menu > li {
-    margin: 0 4px;
+    margin: 0 2px;
+  }
+  #topnav .navigation-menu > li > a {
+    padding-inline: 12px;
   }
 }
 

@@ -14,6 +14,15 @@
 
   <!-- Main Css -->
   <link href="./css/style.css" rel="stylesheet" type="text/css" id="theme-opt" />
+  <script>
+    try {
+      if (localStorage.getItem("dreacot.theme") === "dark") {
+        document.getElementById("theme-opt").href = "./css/style-dark.css";
+      }
+    } catch (_) {
+      // Keep the default stylesheet when browser storage is disabled.
+    }
+  </script>
   <link href="./css/colors/default.css" rel="stylesheet" id="color-opt">
 </head>
 

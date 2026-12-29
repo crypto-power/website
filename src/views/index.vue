@@ -162,11 +162,11 @@ export default {
     <Navbar />
     <!-- Hero Start -->
     <section
-      class="bg-half-170 d-table w-100 overflow-hidden"
+      class="wallet-hero w-100 overflow-hidden"
       id="home"
     >
       <div class="container">
-        <div class="row mt-5 align-items-center">
+        <div class="row align-items-center">
           <div class="col-lg-6 col-md-7">
             <div class="title-heading">
               <h1 class="heading mb-3">
@@ -921,3 +921,15 @@ export default {
     <!-- Back to top -->
   </div>
 </template>
+
+<style scoped>
+.wallet-hero {
+  /* Allow for the fixed navigation and the floating phone animation. */
+  padding: 116px 0 64px;
+}
+@media (max-width: 767px) {
+  .wallet-hero {
+    padding: 100px 0 40px;
+  }
+}
+</style>
