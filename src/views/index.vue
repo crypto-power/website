@@ -11,6 +11,7 @@ import {
 import { Carousel, Slide } from "vue-carousel";
 import countTo from "vue-count-to";
 
+import { cachedRelease, downloadInfo, refreshRelease } from "@/releases";
 import Navbar from "@/components/navbar";
 import Switcher from "@/components/switcher";
 import Footer from "@/components/footer";
@@ -32,20 +33,8 @@ const assets = [
 export default {
   data() {
     return {
-      // Initialize data properties for all download links
-      macAmdUrl: null,
-      macArmUrl: null,
-      linuxAmdUrl: null,
-      linuxArmUrl: null,
-      windows64Url: null,
-      windows32Url: null,
-      freebsdAmdUrl: null,
-      freebsd32Url: null,
-      androidApkUrl: null,
-      version: null,
+      ...downloadInfo(cachedRelease()),
       marketData: assets,
-      totalDownloads: 0,
-      releasedAt: null,
     };
   },
   components: {
@@ -64,57 +53,9 @@ export default {
     HeartIcon,
   },
   mounted() {
-    const apiUrl = `https://api.github.com/repos/crypto-power/cryptopower/releases/latest`;
-
-    // A mapping of data properties to their corresponding asset name prefixes/suffixes.
-    const assetMap = {
-      macAmdUrl: (assetName) =>
-        assetName.startsWith("cryptopower-darwin-amd64"),
-      macArmUrl: (assetName) =>
-        assetName.startsWith("cryptopower-darwin-arm64"),
-      linuxAmdUrl: (assetName) =>
-        assetName.startsWith("cryptopower-linux-amd64"),
-      linuxArmUrl: (assetName) =>
-        assetName.startsWith("cryptopower-linux-arm64"),
-      windows64Url: (assetName) =>
-        assetName.startsWith("cryptopower-windows-amd64"),
-      windows32Url: (assetName) =>
-        assetName.startsWith("cryptopower-windows-386"),
-      freebsdAmdUrl: (assetName) =>
-        assetName.startsWith("cryptopower-freebsd-amd64"),
-      freebsd32Url: (assetName) =>
-        assetName.startsWith("cryptopower-freebsd-386"),
-      androidApkUrl: (assetName) => assetName.endsWith(".apk"),
-    };
-
-    fetch(apiUrl)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`GitHub API error: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        this.version = data.tag_name;
-        this.releasedAt = data.published_at;
-        // Iterate through the asset map and check if the asset exists in the latest release.
-        for (const [prop, matcherFunc] of Object.entries(assetMap)) {
-          const asset = data.assets.find((a) => matcherFunc(a.name));
-          if (asset) {
-            this[prop] = asset.browser_download_url;
-          } else {
-            // If the asset is not found, leave the URL as null (which is the initial state).
-            this[prop] = null;
-          }
-        }
-        this.totalDownloads = data.assets.reduce(
-          (sum, asset) => sum + asset.download_count,
-          0
-        );
-      })
-      .catch((error) => {
-        console.error("Failed to fetch the latest release:", error);
-      });
+    refreshRelease()
+      .then(release => Object.assign(this, downloadInfo(release)))
+      .catch(error => console.warn("Keeping saved downloads:", error.message));
 
     fetch(
       `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${assets.map(asset => asset.id).join(",")}`
@@ -516,7 +457,8 @@ export default {
                     v-if="version"
                     class="text-muted para-desc mx-auto"
                     style="font-size:18px"
-                  >{{ fmtNum(totalDownloads) }} Github download{{ totalDownloads === 1 ? '' : 's' }} since {{ version }}
+                  >
+                    <span v-if="totalDownloads != null">{{ fmtNum(totalDownloads) }} GitHub download{{ totalDownloads === 1 ? '' : 's' }} since </span>{{ version }}
                     <span v-if="releasedAt"> released on {{ fmtDate(releasedAt) }}</span></p>
                 </h4>
                 <p class="text-muted para-desc mx-auto">
